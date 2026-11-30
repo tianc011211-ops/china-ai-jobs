@@ -57,7 +57,7 @@ jobs:
           python scripts/refresh.py "$SCAN_DIR" --date "$SCAN_DATE"
           python scripts/package_skill.py
           python -m unittest discover -s scripts -p 'test_*.py'
-          node --test scripts/sources/check_status.test.cjs
+          node --test scripts/sources/check_status.test.cjs scripts/test_catalog_loading.cjs
           python scripts/validate_catalog.py
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
@@ -79,7 +79,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs/data/live.json.gz docs/data/coverage.json docs/data/catalog.csv docs/data/originals/live-*.json.gz docs/downloads/ai-job-fit.zip docs/index.html updates/runs/
+          git add docs/data/live.json.gz docs/data/coverage.json docs/data/catalog.csv docs/data/originals/live-*.json.gz docs/downloads/ai-job-fit.zip docs/index.html docs/assets/catalog.json docs/assets/job-text.json.gz updates/runs/
           if ! git diff --cached --quiet; then
             git commit -m "更新官网岗位 $SCAN_DATE"
             git push origin HEAD

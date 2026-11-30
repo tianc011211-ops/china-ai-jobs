@@ -7,6 +7,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 from direction_chart import direction_chart
+from browser_catalog import browser_catalog
 
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'docs'
@@ -33,7 +34,13 @@ def main():
     page=SITE/'index.html';s=page.read_text();s=re.sub(r'(id="hero-n">)[\d,，]*',lambda m:m[1]+format(len(index['jobs']),','),s,count=1)
     s=re.sub(r'(<time id="catalog-date" datetime=")[^"]+">[^<]+',lambda m:m[1]+index['updated']+'">'+index['updated'].replace('-','.'),s,count=1)
     live=json.loads(gzip.decompress((SITE/'data/live.json.gz').read_bytes()))
-    profiles=json.loads(gzip.decompress((SITE/'data/research.json.gz').read_bytes()))['profiles']
+    research=json.loads(gzip.decompress((SITE/'data/research.json.gz').read_bytes()))
+    profiles=research['profiles']
+    catalog_url,preview=browser_catalog(SITE/'assets',live,research)
+    s,n=re.subn(r'(?<=id="catalog-index" href=")[^"]+',catalog_url,s,count=1)
+    if n!=1:raise ValueError('首页缺少岗位筛选索引')
+    s,n=re.subn(r'<!--jobs-start-->.*?<!--jobs-end-->',lambda _: '<!--jobs-start-->'+preview+'<!--jobs-end-->',s,count=1,flags=re.S)
+    if n!=1:raise ValueError('首页缺少首批岗位')
     s=re.sub(r'(<time id="chart-date">)[^<]+',lambda m:m[1]+live['date'][5:].replace('-','.'),s,count=1)
     s,n=re.subn(r'<!--chart-start-->.*?<!--chart-end-->',lambda _: '<!--chart-start-->'+direction_chart(profiles,live)+'<!--chart-end-->',s,count=1,flags=re.S)
     if n!=1:raise ValueError('首页缺少岗位方向分布')

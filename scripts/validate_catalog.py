@@ -14,9 +14,17 @@ def main():
     stats=read(DATA/'coverage.json')
     assert len(jobs)==len({job_key(j) for j in jobs})==len({j['id'] for j in jobs})==stats['catalog']
     assert stats['date']==day and all(j['observed']<=day for j in jobs)
-    chart=(ROOT/'docs/index.html').read_text().split('<!--chart-start-->',1)[1].split('<!--chart-end-->',1)[0]
+    page=(ROOT/'docs/index.html').read_text()
+    chart=page.split('<!--chart-start-->',1)[1].split('<!--chart-end-->',1)[0]
     bars={topic:int(count) for topic,count in re.findall(r'<details class="chart-item"[^>]*data-topic="([a-z]+)".*?<span class="bar-num">(\d+)</span>',chart,re.S)}
     assert bars==Counter(j['topic'] for j in jobs if state_label(j,day)=='官网在列')
+    catalog=json.loads((ROOT/'docs/assets/catalog.json').read_text())
+    assert catalog['date']==day
+    preview=page.split('<!--jobs-start-->',1)[1].split('<!--jobs-end-->',1)[0]
+    assert re.findall(r'data-job="([^"]+)"',preview)==[j['id'] for j in jobs if state_label(j,day)=='官网在列'][:catalog['pageSize']]
+    for job,entry in zip(jobs,catalog['jobs'],strict=True):
+        assert entry[:-1]==[job[k] for k in catalog['fields']]
+        assert entry[-1].get('state','open')==job['state']
     @lru_cache(maxsize=None)
     def originals(board):return read(DATA/'originals'/(board+'.json.gz'))
     with (DATA/'catalog.csv').open(encoding='utf-8-sig',newline='') as f,zipfile.ZipFile(ROOT/'docs/downloads/ai-job-fit.zip') as z:
