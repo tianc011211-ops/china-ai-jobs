@@ -1,4 +1,8 @@
 'use strict';
+function openUpdate(){
+ if(location.hash.split('?')[0]==='#deepseek-update')document.getElementById('deepseek-update').open=true;
+}
+openUpdate();window.addEventListener('hashchange',openUpdate);
 async function startResearch(){
 async function archivedJSON(path){
  const response=await fetch(path);
@@ -8,7 +12,22 @@ async function archivedJSON(path){
  return signature[0]===31&&signature[1]===139?new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).json():file.text().then(JSON.parse);
 }
 const dataTag=document.getElementById('research-data');
-const D=dataTag.dataset.src?await archivedJSON(dataTag.dataset.src):await new Response(new Blob([Uint8Array.from(atob(dataTag.textContent.trim()),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+let D;
+if(dataTag.dataset.parts){
+ const [edition,...parts]=await Promise.all([dataTag.dataset.src,...dataTag.dataset.parts.split(' ')].map(archivedJSON));
+ D=edition;D.jobs=parts.flat();
+ for(const [group,fields] of [['terms',['hits','forms']],['signals',['hits','examples']],['requirements',['hits']]]){
+   for(const row of D[group]){
+     for(const field of fields)row[field]=Object.create(null);
+     row.codes.forEach((code,i)=>{
+       if(!code)return;
+       row.variants[code-1].forEach((value,k)=>{if(value!==null)row[fields[k]][D.jobs[i].id]=value});
+     });
+     delete row.codes;delete row.variants;
+   }
+ }
+}else if(dataTag.dataset.src)D=await archivedJSON(dataTag.dataset.src);
+else D=await new Response(new Blob([Uint8Array.from(atob(dataTag.textContent.trim()),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
 const $=id=>document.getElementById(id);
 const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const h=escapeHTML;
@@ -531,4 +550,11 @@ window.addEventListener('hashchange',restoreRoute);
 if(location.hash)restoreRoute();
 
 }
-startResearch().catch(err=>{console.error(err);document.getElementById('hero-n').closest('p').textContent='数据读取失败。请使用支持本地压缩数据的现代浏览器重新打开。'});
+startResearch().catch(err=>{
+ console.error(err);
+ const list=document.getElementById('job-list');
+ list.replaceChildren();
+ const message=document.createElement('p');message.className='mini-note';message.textContent='岗位索引未能载入。';
+ const retry=document.createElement('button');retry.className='jd-link';retry.textContent='重新载入';retry.onclick=()=>location.reload();
+ message.append(retry);list.append(message);
+});
