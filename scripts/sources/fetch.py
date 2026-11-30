@@ -11,15 +11,11 @@ from pathlib import Path
 
 import requests
 
+from directories import BROWSER, DIRECTORIES, FEEDS, MOKA
 from fields import args, clean, pull, row
 from scope import decide
 
 HERE = Path(__file__).resolve().parent
-FEEDS = json.loads((HERE / 'feeds.json').read_text())
-BROWSER = ['byte','bycamp','ali','ac','qc','tc','alicampus','ks','kst','trip','tripc',
-           *('ag'+str(n) for n in (2,3,4,6,7,9,10,11,12,13,14,15,16,17,18)),
-           'byte~评测','byte~vLLM','byte~端侧','bycamp~智能体']
-MOKA = ['dm','km','kc','zm','zc']
 
 
 def save(path, data):
@@ -129,8 +125,8 @@ def main():
     cli.add_argument('--date',default=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat())
     cli.add_argument('--sources',nargs='+',help='仅检查指定入口');options=cli.parse_args()
     dest=options.output.resolve();dest.mkdir(parents=True,exist_ok=True)
-    keys=options.sources or list(FEEDS)+BROWSER+MOKA
-    if set(keys)-set(FEEDS)-set(BROWSER)-set(MOKA):cli.error('未知入口')
+    keys=options.sources or DIRECTORIES
+    if set(keys)-set(DIRECTORIES):cli.error('未知入口')
     env=dict(os.environ,SCAN_DIR=str(dest),SCAN_DATE=options.date)
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(lambda name:directory(name,dest,options.date),[k for k in keys if k in FEEDS]))

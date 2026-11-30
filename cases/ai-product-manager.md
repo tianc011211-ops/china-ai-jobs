@@ -16,4 +16,4 @@
 
 以下是根据职责给出的作品建议。番茄看重创作者的工作流程，可以拿一段从剧本到成片的真实制作过程，标出产品减少了哪一步返工。面向千问，可以用一组会议纪要展示助手能否找对行动项、负责人和日期，以及哪些错误需要用户修正。面向美团，除了让人亲手使用原型，也可以演示一次工具超时后用户怎么继续、由谁确认最终交付。
 
-[返回 AI 人才观察](../README.md)
+[查近期官网在列的 AI 产品经理岗位](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?topic=product) · [下载 Skill 对照自己的经历](https://tianc011211-ops.github.io/china-ai-jobs/downloads/ai-job-fit.zip) · [返回项目首页](../README.md)
