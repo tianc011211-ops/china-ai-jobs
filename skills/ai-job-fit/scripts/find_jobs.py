@@ -29,7 +29,7 @@ def index_data():
     live = read(DATA / 'live.json.gz')
     return {'baseline': research['research']['date'], 'updated': live['date'],'fresh_days':live['freshDays'],
             'directions': {k: v['name'] for k, v in research['profiles'].items()},
-            'jobs': [{k: j[k] for k in ('id','officialId','company','title','city','kind','kinds','topic','board','url','meta','observed','sourceState','state','evidence','rawDate') if k in j}
+            'jobs': [{k: j[k] for k in ('id','officialId','company','title','city','kind','kinds','topic','board','url','meta','observed','checked','sourceState','state','reasonCode','evidence','rawDate') if k in j}
                      for j in live['jobs']]}
 
 
@@ -61,9 +61,12 @@ def available(j,data):
 
 
 def describe(j, data):
-    return dict(id=j['id'], company=j['company'], title=j['title'], city=j['city'],
+    status = '近期官网在列' if available(j,data) else {'closed':'官网已关闭','unlisted':'连续未再列出'}.get(j.get('state'),'待复核')
+    if j.get('state')=='closed' and j.get('reasonCode')=='not_found':status='官网 404 已作废'
+    return dict(id=j['id'], official_id=j.get('officialId') or j['id'], company=j['company'], title=j['title'], city=j['city'],
                 direction=data['directions'][j['topic']], kind=j['kind'], filters=j['kinds'],
-                observed=j.get('observed', data['baseline']), status='近期官网在列' if available(j,data) else {'closed':'官网已关闭','unlisted':'连续未再列出'}.get(j.get('state'),'待复核'), original_date=j.get('rawDate',data['baseline']),url=j['url'])
+                observed=j.get('observed', data['baseline']), checked=j.get('checked',''), status=status,
+                status_evidence=j.get('evidence',''), original_date=j.get('rawDate',data['baseline']),url=j['url'])
 
 
 def main():

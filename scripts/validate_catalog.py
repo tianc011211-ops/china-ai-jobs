@@ -24,7 +24,9 @@ def main():
         assert skill['updated']==day and len(skill['jobs'])==len(jobs)
         for j,row,pack in zip(jobs,csv.DictReader(f),skill['jobs'],strict=True):
             assert row['官网链接']==j['url']==pack['url']
-            assert pack['id']==j['id'] and pack['state']==j['state'] and pack['board']==j['board']
+            assert row['本站编号']==pack['id']==j['id'] and pack['state']==j['state'] and pack['board']==j['board']
+            assert pack.get('reasonCode')==j.get('reasonCode') and pack.get('evidence','')==row['状态依据']==j.get('evidence','')
+            assert pack.get('checked','')==row['最近核对']==j.get('checked','')
             assert row['岗位状态']==state_label(j,day) and j['kinds']==pack['kinds'] and set(j['kinds'])<=set(('社招','校招','实习'))
             if j['sourceState']!='missing':assert originals(j['board']).get(j.get('officialId') or j['id'])
         for board in {j['board'] for j in jobs}:

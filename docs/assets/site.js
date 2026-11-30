@@ -14,8 +14,8 @@ async function archivedJSON(path){
 const dataTag=document.getElementById('research-data');
 let D;
 if(dataTag.dataset.parts){
- const [edition,...parts]=await Promise.all([dataTag.dataset.src,...dataTag.dataset.parts.split(' ')].map(archivedJSON));
- D=edition;D.jobs=parts.flat();
+ const [edition,liveCatalog,...parts]=await Promise.all([dataTag.dataset.src,'data/live.json.gz',...dataTag.dataset.parts.split(' ')].map(archivedJSON));
+ D=edition;D.live=liveCatalog;D.jobs=parts.flat();
  for(const [group,fields] of [['terms',['hits','forms']],['signals',['hits','examples']],['requirements',['hits']]]){
    for(const row of D[group]){
      for(const field of fields)row[field]=Object.create(null);
@@ -46,6 +46,9 @@ function jobStatus(j){
  return j.state==='unverified'?'pending':j.state;
 }
 const stateNames={open:'官网在列',pending:'待复核',unlisted:'连续未再列出',closed:'官网已关闭'};
+function statusLabel(j){
+ return j.state==='closed' && j.reasonCode==='not_found'?'官网 404 已作废':stateNames[jobStatus(j)];
+}
 $('catalog-date').dateTime=live.date;$('catalog-date').textContent=live.date.replaceAll('-','.');
 $('catalog-note').textContent='上次更新 '+live.date+'。双类型岗位可从两个入口找到。';
 const termsByLabel=new Map(D.terms.map(t=>[t.label,t]));
@@ -219,18 +222,18 @@ function profiles(){
   const topDirections=isTopic?'':'<p class="mini-note">本公司收录较多的方向为 '+topicIds.map(key=>[D.profiles[key].short,subset.filter(j=>j.topic===key).length]).sort((a,b)=>b[1]-a[1]).filter(([,n])=>n).slice(0,3).map(([label,n])=>h(label)+' '+n+' 岗').join('、')+'。</p>';
   const counts='<details class="role-examples profile-req"><summary>样本中的任职要求</summary><p class="mini-note">按提及岗位数列出前三项。分母为本组职责和要求齐全、去重后的正文，命中也包括加分项。</p>'+
     requirements.map(r=>'<button class="match-row" data-req="'+r.i+'" data-scope="'+h(scope)+'"><strong>'+h(r.label)+' ↗</strong><small>'+r.count+' / '+docs.length+' 岗提及</small></button>').join('')+topDirections+'</details>';
-  const roleExamples=isTopic&&p.roleExamples ? '<details class="role-examples"><summary>同属评测，五类岗位各要什么经历？</summary><ul>'+p.roleExamples.map(([id,label,detail])=>'<li><b>'+h(label)+'</b>　'+h(detail)+' <button data-job="'+h(id)+'" class="jd-link">查看这份岗位 ↗</button></li>').join('')+'</ul></details>' : '';
-  $('profile-content').innerHTML='<span class="profile-eyebrow">'+h(heading)+' · '+subset.length+' 岗'+(isTopic?' / '+companiesOf(subset)+' 家公司':' / '+new Set(subset.map(j=>j.topic)).size+' 个方向')+'</span><h3>'+h(p.focus)+'</h3>'+
+  const roleExamples=isTopic&&p.roleExamples ? '<details class="role-examples"><summary>这些细分岗位，各看重什么经历？</summary><ul>'+p.roleExamples.map(([id,label,detail])=>'<li><b>'+h(label)+'</b>　'+h(detail)+' <button data-job="'+h(id)+'" class="jd-link">查看这份岗位 ↗</button></li>').join('')+'</ul></details>' : '';
+  $('profile-content').innerHTML='<span class="profile-eyebrow">'+h(heading)+' · '+h(D.research.date)+' 样本 '+subset.length+' 岗'+(isTopic?' / '+companiesOf(subset)+' 家公司':' / '+new Set(subset.map(j=>j.topic)).size+' 个方向')+'</span><h3>'+h(p.focus)+'</h3>'+
     (isTopic?'<p class="profile-deliver">'+annotated(p.deliver)+'</p>':'')+
     '<h4>'+(isTopic?'工作中要作什么判断':'同一家公司怎样分工')+'</h4><p>'+annotated(isTopic?topic.work:company[0])+'</p>'+
     '<h4>对照真实岗位的职责与门槛</h4>'+jobCases(isTopic?topic.jobs:company[2])+
     '<div class="portfolio"><h4>'+(isTopic?'可以拿什么作品说明能力':'申请这些团队可以怎样准备')+'</h4><p>'+annotated(isTopic?topic.exercise:company[1])+'</p></div>'+
-    counts+roleExamples+'<button class="profile-search" data-filter-'+(isTopic?'topic':'company')+'="'+h(profile)+'">查看这 '+subset.length+' 个岗位 →</button>';
+    counts+roleExamples+'<button class="profile-search" data-filter-'+(isTopic?'topic':'company')+'="'+h(profile)+'">查看近期在招岗位 →</button>';
 }
 $('mode-topic').onclick=()=>{lens='topic';profile='base';profiles();saveSection('people')};
 $('mode-company').onclick=()=>{lens='company';profile=companyNames[0];profiles();saveSection('people')};
 $('profile-list').onclick=e=>{const b=e.target.closest('button[data-profile]');if(b){profile=b.dataset.profile;profiles();saveSection('people');$('profile-list').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}};
-const searchable=new Map(catalog.map(j=>[j.id,[j.title,j.company,j.city,D.profiles[j.topic].name,j.kind,j.meta,...j.summaryD,...j.summaryR,...Object.values(j.facts||{}).flat(),j.officialId||j.id,...D.terms.filter(t=>t.hits[j.id]).map(t=>t.label)].filter(Boolean).join(' ').normalize('NFKC').toLowerCase()]));
+const searchable=new Map(catalog.map(j=>[j.id,[j.title,j.company,j.city,D.profiles[j.topic].name,j.kind,j.meta,...j.summaryD,...j.summaryR,...Object.values(j.facts||{}).flat(),j.id,j.officialId,...D.terms.filter(t=>t.hits[j.id]).map(t=>t.label)].filter(Boolean).join(' ').normalize('NFKC').toLowerCase()]));
 const pageSize=12;let page=0;
 function jobList(){
  const c=$('company-filter').value,d=$('topic-filter').value,k=$('kind-filter').value;
@@ -239,7 +242,7 @@ function jobList(){
  const list=catalog.filter(j=>(state==='all'||(state==='archived'?['unlisted','closed'].includes(jobStatus(j)):jobStatus(j)===state))&&(c==='all'||c===j.company)&&(d==='all'||d===j.topic)&&(k==='all'||j.kinds.includes(k))&&query.every(t=>searchable.get(j.id).includes(t)));
  const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(Math.max(0,page),pages-1);
  const visible=list.slice(page*pageSize,(page+1)*pageSize);
- $('job-list').innerHTML=visible.map(j=>'<button class="job-row" data-job="'+h(j.id)+'"><span class="job-main"><b>'+h(j.title)+'</b><small>'+h(j.city||'官网未列地点')+(state==='open'?'':' · '+h(stateNames[jobStatus(j)]))+'</small></span><span>'+h(j.company)+'</span><span>'+h(D.profiles[j.topic].name)+'</span><span>'+h(j.kinds.join(' / '))+'</span><span class="arrow" aria-hidden="true">↗</span></button>').join('')||'<p class="empty">没有匹配的岗位。可以删除关键词或重置筛选。</p>';
+ $('job-list').innerHTML=visible.map(j=>'<button class="job-row" data-job="'+h(j.id)+'"><span class="job-main"><b>'+h(j.title)+'</b><small>'+h(j.city||'官网未列地点')+(state==='open'?'':' · '+h(statusLabel(j)))+'</small></span><span>'+h(j.company)+'</span><span>'+h(D.profiles[j.topic].name)+'</span><span>'+h(j.kinds.join(' / '))+'</span><span class="arrow" aria-hidden="true">↗</span></button>').join('')||'<p class="empty">没有匹配的岗位。可以删除关键词或重置筛选。</p>';
  $('jobs-total').textContent='累计 '+catalog.length.toLocaleString('zh-CN')+' 岗';
  $('result-count').textContent=list.length?'共 '+list.length+' 岗 · 当前显示 '+(page*pageSize+1)+'–'+(page*pageSize+visible.length):'0 个匹配岗位';
  $('page-info').textContent=(page+1)+' / '+pages;$('page-prev').disabled=page===0;$('page-next').disabled=page===pages-1;
@@ -383,7 +386,7 @@ function dialogPage(v){
    const fact=(title,keys)=>keys?.length?'<dt>'+h(title)+'</dt><dd>'+annotated(keys.join(' · '))+'</dd>':'';
    const copy=j.sourceState==='missing'?'':j.edition==='read'?'<p class="mini-note">以下按官网条目整理。带点线的术语可点击查看。</p><h3>岗位职责</h3>'+body(j.summaryD)+'<h3>任职要求与加分项</h3>'+body(j.summaryR):'<h3>这份职位写了什么</h3><dl class="job-facts">'+fact(j.oneField?'招聘正文涉及':'职责涉及',facts.d)+fact('要求及优先项涉及',facts.r)+fact('正文中的学历或年限表述',facts.m)+fact('带优先或加分措辞的条目涉及',facts.p)+'</dl><p class="mini-note">以上按招聘原文抽取要点。各条件的适用方向、必选关系及完整条目见官网。</p>';
    $('dialog-kind').textContent='岗位详情 / '+j.company;
-   $('dialog-body').innerHTML='<h2 id="dialog-title">'+h(j.title)+'</h2><div class="dm-meta">'+[j.company,j.city,j.kind,D.profiles[j.topic].name].filter(Boolean).map(h).join('　/　')+'</div><p class="mini-note">'+h(j.date?(j.dateKind||'官网日期')+' '+j.date:'官网未显示可核对的日期')+'　·　岗位 ID '+h(j.officialId||j.id)+'</p><p class="mini-note">'+h(stateNames[jobStatus(j)])+'　·　最近在官网见到 '+h(j.observed)+(j.firstAdded?'　·　本站收录 '+h(j.firstAdded):'')+(j.evidence?'　·　'+h(j.evidence):'')+'</p>'+(j.meta?'<p class="mini-note">'+h(j.meta)+'</p>':'')+sourceLink(j.url,j.sourceState==='missing'?'查看官网职位页面':'打开招聘官网','source-cta')+copy+'<button class="jd-link" data-glossary>查术语 ↗</button>';
+   $('dialog-body').innerHTML='<h2 id="dialog-title">'+h(j.title)+'</h2><div class="dm-meta">'+[j.company,j.city,j.kind,D.profiles[j.topic].name].filter(Boolean).map(h).join('　/　')+'</div><p class="mini-note">'+h(j.date?(j.dateKind||'官网日期')+' '+j.date:'官网未显示可核对的日期')+'　·　官网编号 '+h(j.officialId||j.id)+(j.officialId&&j.id!==j.officialId?'　·　本站编号 '+h(j.id):'')+'</p><p class="mini-note">'+h(statusLabel(j))+(j.state==='closed'&&j.checked?'　·　核验于 '+h(j.checked):'')+'　·　最近在官网见到 '+h(j.observed)+(j.firstAdded?'　·　本站收录 '+h(j.firstAdded):'')+(j.evidence?'　·　'+h(j.evidence):'')+'</p>'+(j.meta?'<p class="mini-note">'+h(j.meta)+'</p>':'')+sourceLink(j.url,j.state==='closed'?'查看原官网链接':j.sourceState==='missing'?'查看官网职位页面':'打开招聘官网','source-cta')+copy+'<button class="jd-link" data-glossary>查术语 ↗</button>';
    $('dialog-body').querySelector('.source-cta').insertAdjacentHTML('afterend','<details class="local-read"><summary>招聘官网采集原文 · '+h(j.rawDate||D.research.date)+'</summary>'+(hosted||published?'':'<p class="mini-note">首次选择项目里的 docs/data/originals 文件夹。此后可以逐岗阅读本机留存的职责、要求和加分项。</p><button id="choose-raw" class="jd-link">选择原文目录 ↗</button>')+'<div id="local-copy" aria-live="polite"></div></details>');
    const originalJob=historicalJobs.get(j.id);
    if(originalJob && originalJob.board!==j.board && (hosted||published)){

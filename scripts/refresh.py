@@ -50,16 +50,18 @@ def kinds(label,title=''):
     return ['校招'] if re.search('校招|校园|应届|毕业生',label) else ['社招']
 
 
-def transition(job, day, present=False, closure='', full_absence=False, detail_open=False):
+def transition(job, day, present=False, closure='', full_absence=False, detail_open=False, reason_code=''):
     if closure:
         if job['state']!='closed':job['closedOn']=day
         job.update(state='closed',checked=day,evidence=closure)
+        if reason_code=='not_found':job['reasonCode']=reason_code
+        else:job.pop('reasonCode',None)
         return
     if present:
         if job['state']=='closed' and not detail_open:return
         if job['state'] in ('closed','unlisted'):job['reopenedOn']=day
         job.update(state='open',observed=day,checked=day)
-        for k in ('misses','evidence'):job.pop(k,None)
+        for k in ('misses','evidence','reasonCode'):job.pop(k,None)
     elif full_absence and job['state']!='closed':
         dates=sorted(set(job.get('misses',[]))|{day})[-2:]
         job.update(state='unlisted' if len(dates)==2 else 'pending',misses=dates,checked=day)
@@ -73,10 +75,19 @@ def trustworthy(report, count, previous):
 
 
 def job_key(j):
-    return j['company']+'/'+str(j.get('officialId') or j['id'])
+    number=str(j.get('officialId') or j['id'])
+    if j['company']=='快手' and urlsplit(j['url']).hostname=='campus.kuaishou.cn':return '快手/campus/'+number
+    return j['company']+'/'+number
+
+
+def own_feeds(j,feeds):
+    if j['company']!='快手':return feeds
+    campus=urlsplit(j['url']).hostname=='campus.kuaishou.cn'
+    return [f for f in feeds if (re.split('[~@]',f)[0] in ('ksc','ksci'))==campus]
 
 
 def state_label(j,day):
+    if j['state']=='closed' and j.get('reasonCode')=='not_found':return '官网 404 已作废'
     age=(dt.date.fromisoformat(day)-dt.date.fromisoformat(j['observed'])).days
     return STATE['pending'] if j['state']=='open' and age>FRESH_DAYS else STATE[j['state']]
 
@@ -125,11 +136,20 @@ def run(folder,day):
     baseline_jobs={job_key(j):j for j in research['jobs']}
     output=DATA/'live.json.gz'; old=read(output) if output.exists() else {}
     if day<old.get('date',baseline):raise ValueError('采集时间早于已发布版本')
-    jobs={job_key(j):j for j in old.get('jobs',[])}
     membership=read(folder/'baseline-membership.json') if (folder/'baseline-membership.json').exists() else {}
+    def original_feeds(j):
+        number=str(j.get('officialId') or j['id'])
+        return own_feeds(j,membership.get(j['company']+'/'+number,[]))
+    historical_ids={j['id'] for j in baseline_jobs.values()}
+    jobs={}
+    for j in old.get('jobs',[]):
+        feeds=own_feeds(j,j['feeds'])
+        # Older catalogs merged unrelated Kuaishou campus and social postings with the same number.
+        if feeds!=j['feeds'] and j['id'] in historical_ids:continue
+        j['feeds']=feeds;jobs[job_key(j)]=j
     for key,j in baseline_jobs.items():
         if key not in jobs:
-            jobs[key]={**{f:j[f] for f in BASE_FIELDS if f in j},'kinds':kinds(j['kind'],j['title']),'observed':baseline,'rawDate':baseline,'state':'unverified','feeds':membership.get(key,[j['board']] if j['board'] in names else [])}
+            jobs[key]={**{f:j[f] for f in BASE_FIELDS if f in j},'kinds':kinds(j['kind'],j['title']),'observed':baseline,'rawDate':baseline,'state':'unverified','feeds':original_feeds(j) or ([j['board']] if j['board'] in names else [])}
     historical=read(folder/'old-extra.json') if (folder/'old-extra.json').exists() else []
     raw_groups={};ids={j['id'] for j in jobs.values()};witnesses=defaultdict(set)
     reports={};accepted_kinds=defaultdict(set);full=set();last=old.get('sources',{})
@@ -146,7 +166,7 @@ def run(folder,day):
         if not current:
             if not readable or not (archive or decide(j,k)):return
             ident=j['id'] if j['id'] not in ids else k+'-'+j['id'];ids.add(ident)
-            reason='旧目录可见' if key in membership or archive else ('基线前官网已发布' if j.get('dateKind')=='发布' and j.get('date') and j['date']<=baseline else '本轮首次发现')
+            reason='旧目录可见' if original_feeds(j) or archive else ('基线前官网已发布' if j.get('dateKind')=='发布' and j.get('date') and j['date']<=baseline else '本轮首次发现')
             current={f:j[f] for f in ('company','title','city','kind','url','date','dateKind') if f in j}
             current.update(id=ident,officialId=j['id'],kinds=kinds(j['kind'],j['title']),topic=classify(j),observed=baseline if archive else day,firstAdded=day,reason=reason,state='unverified',feeds=[],sourceState='missing',board='live-'+k,rawDate=baseline if archive else day)
             jobs[key]=current
@@ -187,7 +207,7 @@ def run(folder,day):
         relevant={s for s in j['feeds'] if '~' not in s and '@' not in s}
         proof=direct.get(key,{})
         if proof.get('url')!=j['url']:proof={}
-        transition(j,day,present=key in witnesses or proof.get('status')=='open',detail_open=proof.get('status')=='open',closure=proof.get('evidence','') if proof.get('status')=='closed' else '',full_absence=bool(relevant and relevant<=full))
+        transition(j,day,present=key in witnesses or proof.get('status')=='open',detail_open=proof.get('status')=='open',closure=proof.get('evidence','') if proof.get('status')=='closed' else '',full_absence=bool(relevant and relevant<=full),reason_code=proof.get('reasonCode',''))
         if accepted_kinds[key]:
             j['kinds']=[v for v in ('社招','校招','实习') if v in accepted_kinds[key]]
             if len(j['kinds'])==1 and j['kinds'][0]=='实习' and '实习' not in j['kind']:j['kind']='实习'
@@ -202,11 +222,11 @@ def run(folder,day):
     live=dict(date=day,baseline=baseline,freshDays=FRESH_DAYS,jobs=catalog,sources={**last,**reports})
     put(output,live);put(DATA/'coverage.json',stats)
     runs=ROOT/'updates/runs';runs.mkdir(exist_ok=True);put(runs/(day+'.json'),stats)
-    cols=['公司','岗位名称','职业方向','工作地点','招聘类型','官网类别原文','岗位状态','最近官网可见','最近核对','官网编号','官网链接']
+    cols=['公司','岗位名称','职业方向','工作地点','招聘类型','官网类别原文','岗位状态','最近官网可见','最近核对','官网编号','官网链接','状态依据','本站编号']
     with (DATA/'catalog.csv').open('w',encoding='utf-8-sig',newline='') as out:
         writer=csv.writer(out);writer.writerow(cols)
         for j in catalog:
-            fields=[j['company'],j['title'],research['profiles'][j['topic']]['name'],j['city'],' / '.join(j['kinds']),j['kind'],state_label(j,day),j['observed'],j.get('checked',''),j.get('officialId') or j['id'],j['url']]
+            fields=[j['company'],j['title'],research['profiles'][j['topic']]['name'],j['city'],' / '.join(j['kinds']),j['kind'],state_label(j,day),j['observed'],j.get('checked',''),j.get('officialId') or j['id'],j['url'],j.get('evidence',''),j['id']]
             writer.writerow([("'"+x if x.lstrip().startswith(('=','+','-','@')) or x.startswith(('\t','\r','\n')) else x) for x in fields])
     print(stats['catalog'],stats['states'],stats['added'],flush=True)
 

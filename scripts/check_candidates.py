@@ -9,17 +9,20 @@ def main(folder):
     for file in [*folder.glob('list-*.json'),*folder.glob('ui-*.json'),*folder.glob('special-entry-*.json')]:
         _,k,report,rows=parse(file)
         if rows:
-            company=names[k];companies.add(company);seen.update(company+'/'+str(j['id']) for j in rows)
-    queue=defaultdict(list)
+            company=names[k];companies.add(company);seen.update(job_key(dict(j,company=company)) for j in rows)
+    queue=defaultdict(list);listed=defaultdict(list)
     for j in read(DATA/'live.json.gz')['jobs']:
         if j['company'] not in companies:continue
         present=job_key(j) in seen
         if (present and j['state']=='closed') or (not present and j['state'] in ('open','pending','unverified','unlisted')):
             queue[j['company']].append(j)
+        elif present:listed[j['company']].append(j)
     out=[]
-    for company,rows in sorted(queue.items()):
-        rows.sort(key=lambda j:(j['state']!='closed',j.get('detailAttempt',''),j['id']))
-        out.extend({k:j[k] for k in ('id','officialId','title','company','url') if k in j} for j in rows[:25])
+    for company in sorted(companies):
+        rows=queue[company]
+        rows.sort(key=lambda j:(j.get('detailAttempt',''),j['state']!='closed',j['id']))
+        listed[company].sort(key=lambda j:(j.get('detailAttempt',''),j['id']))
+        out.extend({k:j[k] for k in ('id','officialId','title','company','url') if k in j} for j in rows[:25]+listed[company][:5])
     put(folder/'detail-candidates.json',out)
     print('待检查官网详情',len(out))
 
