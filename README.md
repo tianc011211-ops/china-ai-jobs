@@ -1,38 +1,62 @@
 # 中国 AI 岗位库
 
-在 11 家科技公司的招聘官网中找 AI 社招、校招和实习。可以按方向和城市直接筛岗位，也可以把简历交给自己的 Agent，让它读招聘原文，说明哪几份值得先投、你有哪些经历能证明自己合适。
+一次查 11 家科技公司官网上的 AI 社招、校招和实习。按方向筛岗位，把不同公司写的职责和要求放在一起读，再去官网投递。有简历或项目经历，还可以用随库更新的 **ai-job-fit**，让自己的 Agent 帮你判断先投哪几份、哪段经历最能说明你合适。
 
-**[打开岗位库 ↗](https://tianc011211-ops.github.io/china-ai-jobs/#jobs)　·　[下载简历匹配 Skill](https://tianc011211-ops.github.io/china-ai-jobs/downloads/ai-job-fit.zip)　·　[下载岗位 CSV](https://tianc011211-ops.github.io/china-ai-jobs/data/catalog.csv)**
+**[打开岗位库 ↗](https://tianc011211-ops.github.io/china-ai-jobs/#jobs)　·　[下载岗位推荐 Skill（ZIP，约 10 MB）](https://tianc011211-ops.github.io/china-ai-jobs/downloads/ai-job-fit.zip)　·　[安装与使用](#安装与使用)**
 
-[AI 产品经理校招](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?topic=product&kind=校招) · [智能体工程实习](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?topic=agent&kind=实习) · [AI 基础设施社招](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?topic=infra&kind=社招)
+## 从你现在要做的事开始
 
-<a href="https://tianc011211-ops.github.io/china-ai-jobs/#jobs"><img src="preview.png" width="760" alt="岗位库页面预览，可按公司、职业方向和招聘类型筛选，再打开岗位原文"></a>
-
-## 用自己的简历，判断先投哪份
-
-假设你做了四年互联网产品，其中一年负责 AI 会议助手。**千问办公岗**要求三年互联网产品经验，你满足年限，简历接下来要讲清你怎样判断助手有没有完成用户的任务。**番茄短剧岗**写的是三年 AI 产品经理经验，还要求做过 B 端平台。按同一份履历，你在这一项上还差两年。[千问岗位原文](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?job=100018640019) · [番茄岗位原文](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?job=7617832509772302597) · [加入美团后对照三份要求](cases/ai-product-manager.md)
-
-1. 下载上方 Skill 并解压。用 Codex 时，把整个 `ai-job-fit` 文件夹放进 `~/.agents/skills/`。本地查询需要 Python 3.9 或更高版本。[Codex 安装目录说明](https://learn.chatgpt.com/docs/build-skills)
-2. 在自己的 Agent 对话里附上简历或粘贴项目经历，写明目标城市和招聘类型。比如一位在上海找实习的同学可以这样问。
-
-   > 请用 $ai-job-fit 帮我挑 3 个上海的 AI 实习岗位。每个附招聘官网链接，列出我满足的要求、简历里还缺的证据，以及投递前最值得补写的一件事。
-
-岗位索引和招聘正文随包提供，检索在本地运行。简历由你选用的 Agent 处理，岗位网站不接收简历。数据随网站更新，重新下载可取得新版。[查看推荐依据和使用方法](skills/ai-job-fit/SKILL.md)
-
-## 查什么岗位，多久更新
-
-覆盖字节跳动、阿里巴巴、腾讯、美团、京东、携程、小红书、快手、DeepSeek、Kimi（月之暗面）和智谱（GLM）。14 个方向包括基础模型、推理与算力、搜索推荐、产品、设计运营和客户解决方案等。[按方向查看工作内容与作品要求](https://tianc011211-ops.github.io/china-ai-jobs/#people)
-
-看工程岗，阿里云百炼的推理招聘把定位系统瓶颈、估算计算和带宽上限列为要求，CUDA 算子优化经验列为加分项。看实习岗，小红书对话策略岗要求能用数据定位体验问题，参与过模型训练或数据构建属于加分项。[百炼推理岗位原文](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?job=100004103003) · [小红书实习岗位原文](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?job=22508)
-
-每周一、周四更新。2026 年 11 月 30 日核查时，14,907 个岗位近期在官网可见。每条记录都标有官网链接和最近可见日期。详情返回 404 或招聘方明确关闭时，岗位当次退出在招列表和 Skill 推荐，仍可查归档。[最新运行](https://github.com/tianc011211-ops/china-ai-jobs/actions/workflows/update-jobs.yml) · [收录和失效规则](updates/maintenance.md)
-
-## 下载数据，或读一次招聘要求怎样变化
-
-| 你想做的事 | 从这里开始 |
+| 你想做什么 | 可以直接打开 |
 | --- | --- |
-| 用 Excel 筛岗位，或用 Python 按编号读取职责和要求 | [当前岗位 CSV](https://tianc011211-ops.github.io/china-ai-jobs/data/catalog.csv) · [数据文件和取原文示例](docs/data/README.md) |
-| 看真实的招聘变化 | [DeepSeek 的同一份招聘怎样拆出风控方向](updates/2026-11-30.md) · [市场观察](https://tianc011211-ops.github.io/china-ai-jobs/#market) |
-| 读懂岗位里的技术名词，或复算词频 | [术语与岗位用例](https://tianc011211-ops.github.io/china-ai-jobs/#lexicon?read=glossary) · [历史研究语料](docs/data/README.md#研究快照) |
+| **找正在招的岗位**。先选社招、校招或实习，再筛公司和方向。点开职位可看工作地点、任职要求、官网链接和最近可见日期。 | [AI 产品经理校招](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?topic=product&kind=校招) · [智能体工程实习](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?topic=agent&kind=实习) · [AI 基础设施社招](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?topic=infra&kind=社招) |
+| **选方向、准备面试**。14 个职业方向分别看日常交付什么、招聘方怎么判断你做过这件事。遇到陌生术语，可以连同岗位用例一起读。 | [AI 产品经理的工作与经历要求](https://tianc011211-ops.github.io/china-ai-jobs/#people?profile=product) · [推理与算力岗位画像](https://tianc011211-ops.github.io/china-ai-jobs/#people?profile=infra) · [术语与用例](https://tianc011211-ops.github.io/china-ai-jobs/#lexicon?read=glossary) |
+| **自己做一张岗位表**。CSV 里有公司、职位、方向、地点、招聘类型和状态。用 Excel 筛选，或按编号用 Python 取出职责和要求。 | [下载岗位 CSV](https://tianc011211-ops.github.io/china-ai-jobs/data/catalog.csv) · [字段说明与取原文示例](docs/data/README.md) |
 
-发现新开的实习项目、一份遗漏的 AI 岗位，或一个失效链接，都欢迎贴招聘官网地址。[提交补录或纠错](https://github.com/tianc011211-ops/china-ai-jobs/issues/new?template=correction.md) · [参与维护](CONTRIBUTING.md) · [历次更新](updates/)
+**只在官网搜「AI」会漏掉什么？** 字节番茄有份招聘标题只写「策略产品」，打开职责才知道要优化内容召回模型。一次补查从旧目录和已有发布日期的记录里找回了至少 185 个此前漏收的岗位。你可以直接按工作方向发现这类机会。[番茄岗位原文](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?job=7654844172332386613) · [这 185 个岗位是怎么找到的](updates/2026-11-30-coverage.md)
+
+准备推理工程面试时，「做过性能优化」还可以拆得更细。阿里云百炼的一份招聘要求算出计算和带宽的理论上限、定位实际瓶颈，CUDA 算子优化经验列在加分项。准备这个岗位，可以从一次你亲手定位瓶颈的过程讲起。[百炼推理岗位原文](https://tianc011211-ops.github.io/china-ai-jobs/#jobs?job=100004103003)
+
+<details>
+<summary>查看岗位网站预览</summary>
+
+<a href="https://tianc011211-ops.github.io/china-ai-jobs/#jobs"><img src="preview.png" width="760" alt="岗位库页面，可按公司、职业方向和招聘类型筛选，点开职位查看招聘原文"></a>
+
+</details>
+
+## 安装与使用
+
+**ai-job-fit** 是给求职者的 Agent Skill（试用版）。下载包里有使用说明、岗位索引、招聘原文和查询脚本。下面以 Codex 为例。
+
+**1. 装进你的求职项目。** 在 Mac 或 Linux 上，打开准备用来放简历的文件夹，在终端运行两行命令。需要 Python 3.9 或更高版本。
+
+```sh
+curl -fsSL https://tianc011211-ops.github.io/china-ai-jobs/downloads/ai-job-fit.zip -o ai-job-fit.zip &&
+python3 -m zipfile -e ai-job-fit.zip .agents/skills
+```
+
+也可以[直接下载 ZIP](https://tianc011211-ops.github.io/china-ai-jobs/downloads/ai-job-fit.zip)，解压后把整个 `ai-job-fit` 文件夹放进求职项目的 `.agents/skills/`。安装完应能看到 `.agents/skills/ai-job-fit/SKILL.md`。
+
+**2. 用 Codex 打开同一个文件夹，新建对话。** 附上简历，或像下面这样直接描述自己做过的项目。
+
+> 用 $ai-job-fit 帮我从小红书的 AI 产品实习里挑岗位。我本科在读，北京、上海都可以，每周最多 4 天，能实习 6 个月。课程里我给 120 条校园问答做过标注，用 SQL 统计了答非所问、引用过期规定等问题。没有做过模型训练。请给我官网链接，说清楚哪份值得先投、哪条要求我还欠证据，以及简历先改哪一句。
+
+### 同一份简历，两份实习怎么选
+
+下面用这段虚构经历对照下载包里两份真实招聘原文，两份岗位最近在官网可见的日期都是 **2026 年 11 月 30 日**。
+
+| 岗位 | 读完原文后的判断 |
+| --- | --- |
+| [小红书 · AI 对话策略产品实习生（上海）](https://job.xiaohongshu.com/campus/position/22508) | **值得先联系。** 招聘方要求本科及以上在读、能用数据定位体验问题。给问答标注错误、分析问题类型的项目可以举证。模型训练经历属于加分项。原文未写每周到岗天数，投递时要确认能否接受 4 天。 |
+| [小红书 · AI 策略产品经理实习（北京，大模型 / Agent 方向）](https://job.xiaohongshu.com/campus/position/21729) | **按当前时间安排可以跳过。** 虽然也做对话策略，招聘方明确要求每周到岗 5 天、连续至少 6 个月，还要求一周内到岗。每周最多 4 天已经与第一项冲突。 |
+
+**简历先改哪里？** 如果原来只写了「熟悉 SQL 和 AI 产品」，可以改成「在校园问答项目里标注 120 条回答，用 SQL 统计答非所问、引用过期规定等问题各有多少」。如果你确实据此改过回答策略，再补上改了什么、怎样验证。面试时可以带一条最难归类的问答，解释自己的判断。
+
+Skill 先按地点、招聘类型和项目关键词找候选，再让 Agent 逐份读原文，核对硬性门槛、加分项和你实际做过的事。岗位检索在本地完成，简历由你选用的 Agent 处理。岗位库网站不收简历。重新下载并解压即可更新本地岗位数据。[查看完整推荐规则](skills/ai-job-fit/SKILL.md) · [三家 AI 产品社招分别怎样算工作年限](cases/ai-product-manager.md)
+
+## 覆盖范围与更新
+
+覆盖字节跳动、阿里巴巴、腾讯、美团、京东、携程、小红书、快手、DeepSeek、Kimi（月之暗面）和智谱（GLM）。每周一、周四核对公开招聘入口，同步更新网站、CSV 和 Skill。**2026 年 11 月 30 日核查时，14,907 个岗位近期在官网可见。** 详情返回 404 或招聘方明确关闭，就从在招列表和推荐中移除，历史原文留档。新开的专项入口或仅内推岗位仍可能漏收。[最新核查记录](updates/runs/) · [收录与失效规则](updates/maintenance.md)
+
+招聘要求本身也会变。DeepSeek 的「数据分析师」沿用同一编号，后来在同一页单列了风控策略方向。做产品分析的人可以讲一次分析如何改变产品决策。投风控的人则要拿出策略上线和评估效果的经历。项目保留了两版文字，读者可以逐条核对。[对读两版招聘原文](updates/2026-11-30.md) · [更多市场观察](https://tianc011211-ops.github.io/china-ai-jobs/#market)
+
+发现遗漏或失效的职位，欢迎附上招聘官网链接。想在下一轮招聘时回来查，可以给仓库点个 Star。[提交补录或纠错](https://github.com/tianc011211-ops/china-ai-jobs/issues/new?template=correction.md) · [参与维护](CONTRIBUTING.md)
