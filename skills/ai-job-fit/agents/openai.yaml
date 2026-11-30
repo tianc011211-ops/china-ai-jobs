@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI 求职匹配"
+  short_description: "依据中国科技公司的招聘原文和你的简历推荐岗位，核对门槛并准备面试"
+  default_prompt: "请用 $ai-job-fit 对照我的简历推荐岗位，列出每个岗位的依据和我还该补的经历。"

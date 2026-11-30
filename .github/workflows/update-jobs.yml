@@ -1,0 +1,86 @@
+name: 更新官网岗位
+on:
+  schedule:
+    - cron: '17 1 * * 1,4'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 更新范围
+        type: choice
+        options:
+          - 全量更新
+          - 验证采集与构建（不发布）
+        default: 全量更新
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: official-job-catalog
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    env:
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 安装目录解析与浏览器
+        run: |
+          echo "SCAN_DIR=$RUNNER_TEMP/official-jobs" >> "$GITHUB_ENV"
+          python -m pip install requests beautifulsoup4
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: 读取公开职位目录
+        shell: bash
+        run: |
+          day=$(TZ=Asia/Shanghai date +%F)
+          echo "SCAN_DATE=$day" >> "$GITHUB_ENV"
+          if [[ "$MODE" == "验证采集与构建（不发布）" ]]; then
+            python scripts/sources/fetch.py "$SCAN_DIR" --date "$day" --sources dm entry-red-madang_trainee-other_project jdc
+          else
+            python scripts/sources/fetch.py "$SCAN_DIR" --date "$day"
+          fi
+      - name: 核对下线与重新开放的证据
+        if: inputs.mode != '验证采集与构建（不发布）'
+        run: |
+          python scripts/check_candidates.py "$SCAN_DIR"
+          node scripts/sources/check_status.cjs "$SCAN_DIR/detail-candidates.json" "$SCAN_DIR/status.json"
+      - name: 生成同一版网站、CSV 和推荐包
+        run: |
+          python scripts/refresh.py "$SCAN_DIR" --date "$SCAN_DATE"
+          python scripts/package_skill.py
+          python -m unittest discover -s scripts -p 'test_*.py'
+          python scripts/validate_catalog.py
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          data = json.loads(Path('docs/data/coverage.json').read_text())
+          print('## 官网岗位核查', data['date'])
+          print('\n' + ' · '.join(f'{k} {v:,}' for k,v in data['states'].items()))
+          print('\n|公司|官网目录中见到的编号|补录 AI 岗位|\n|---|---:|---:|')
+          for company, counts in data['companies'].items():
+              print(f"|{company}|{counts['listed']:,}|{counts['added']:,}|")
+          missing = [k for k,v in data['sources'].items() if not v['seen']]
+          if missing:
+              print('\n本轮未取得职位的入口：'+'、'.join(missing))
+          PY
+      - name: 发布并请求 Pages 重建
+        if: inputs.mode != '验证采集与构建（不发布）'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/data/live.json.gz docs/data/coverage.json docs/data/catalog.csv docs/data/originals/live-*.json.gz docs/downloads/ai-job-fit.zip docs/index.html updates/runs/
+          if ! git diff --cached --quiet; then
+            git commit -m "更新官网岗位 $SCAN_DATE"
+            git push origin HEAD
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi

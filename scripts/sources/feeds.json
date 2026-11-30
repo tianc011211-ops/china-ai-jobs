@@ -1,0 +1,339 @@
+{
+  "mt": {
+    "group": "mt",
+    "url": "https://zhaopin.meituan.com/web/social",
+    "endpoint": "https://zhaopin.meituan.com/api/official/job/getJobList",
+    "method": "POST",
+    "body": {
+      "page": {
+        "pageNo": 1,
+        "pageSize": 10
+      },
+      "jobShareType": "1",
+      "keywords": "",
+      "cityList": [],
+      "department": [],
+      "jfJgList": [],
+      "jobType": [
+        {
+          "code": "3",
+          "subCode": []
+        }
+      ],
+      "typeCode": [],
+      "specialCode": []
+    },
+    "params": {}
+  },
+  "mtc": {
+    "group": "mtc",
+    "url": "https://zhaopin.meituan.com/web/campus",
+    "endpoint": "https://zhaopin.meituan.com/api/official/job/getJobList",
+    "method": "POST",
+    "body": {
+      "page": {
+        "pageNo": 1,
+        "pageSize": 10
+      },
+      "jobShareType": "1",
+      "keywords": "",
+      "cityList": [],
+      "department": [],
+      "jfJgList": [],
+      "jobType": [
+        {
+          "code": "1",
+          "subCode": []
+        }
+      ],
+      "typeCode": [],
+      "specialCode": []
+    },
+    "params": {}
+  },
+  "red": {
+    "group": "red",
+    "url": "https://job.xiaohongshu.com/social/position",
+    "endpoint": "https://job.xiaohongshu.com/websiterecruit/position/pageQueryPosition",
+    "method": "POST",
+    "body": {
+      "positionName": "",
+      "pageNum": 1,
+      "pageSize": 10,
+      "recruitType": "social"
+    },
+    "params": {}
+  },
+  "redc": {
+    "group": "redc",
+    "url": "https://job.xiaohongshu.com/campus/position",
+    "endpoint": "https://job.xiaohongshu.com/websiterecruit/position/pageQueryPosition",
+    "method": "POST",
+    "body": {
+      "positionName": "",
+      "pageNum": 1,
+      "pageSize": 10,
+      "recruitType": "campus",
+      "jobProjects": [
+        "campus_autumn_27"
+      ]
+    },
+    "params": {}
+  },
+  "tx": {
+    "group": "tx",
+    "url": "https://careers.tencent.com/search.html",
+    "endpoint": "https://careers.tencent.com/tencentcareer/api/post/Query",
+    "method": "GET",
+    "body": {},
+    "params": {
+      "countryId": "",
+      "cityId": "",
+      "bgIds": "",
+      "productId": "",
+      "categoryId": "",
+      "parentCategoryId": "",
+      "attrId": "",
+      "keyword": "",
+      "pageIndex": "1",
+      "pageSize": "10",
+      "language": "zh-cn",
+      "area": "cn"
+    }
+  },
+  "jdc": {
+    "group": "jdc",
+    "url": "https://campus.jd.com/#/jobs",
+    "endpoint": "https://campus.jd.com/api/wx/position/page",
+    "method": "POST",
+    "body": {
+      "pageSize": 10,
+      "pageIndex": 0,
+      "parameter": {
+        "positionName": "",
+        "planIdList": [],
+        "jobDirectionCodeList": [],
+        "workCityCodeList": [],
+        "positionDeptList": []
+      }
+    },
+    "params": {
+      "type": "present"
+    }
+  },
+  "ksc": {
+    "group": "ksc",
+    "url": "https://campus.kuaishou.cn/#/campus/jobs?pageNum=1&recruitSubProjectCodes=20271779425607",
+    "endpoint": "https://campus.kuaishou.cn/recruit/campus/e/api/v1/open/positions/simple",
+    "method": "POST",
+    "body": {
+      "recruitSubProjectCodes": [
+        "20271779425607"
+      ],
+      "pageSize": 10,
+      "pageNum": 1
+    },
+    "params": {}
+  },
+  "ksci": {
+    "group": "ksci",
+    "url": "https://campus.kuaishou.cn/#/campus/jobs?recruitSubProjectCodes=20271772783534",
+    "endpoint": "https://campus.kuaishou.cn/recruit/campus/e/api/v1/open/positions/simple",
+    "method": "POST",
+    "body": {
+      "recruitSubProjectCodes": [
+        "20271772783534"
+      ],
+      "pageSize": 10,
+      "pageNum": 1
+    },
+    "params": {}
+  },
+  "txc": {
+    "group": "txc",
+    "url": "https://join.qq.com/post.html",
+    "endpoint": "https://join.qq.com/api/v1/position/searchPosition",
+    "method": "POST",
+    "body": {
+      "projectIdList": [],
+      "projectMappingIdList": [
+        1,
+        2,
+        104,
+        14,
+        20
+      ],
+      "keyword": "",
+      "recruitCityList": [],
+      "positionFidList": [],
+      "pageIndex": 1,
+      "pageSize": 10
+    },
+    "params": {}
+  },
+  "jd": {
+    "group": "jd",
+    "url": "https://zhaopin.jd.com/web/job/job_info_list/3",
+    "endpoint": "https://zhaopin.jd.com/web/job/job_list",
+    "method": "POST",
+    "body": {},
+    "params": {}
+  },
+  "entry-mt1": {
+    "group": "mtc",
+    "url": "https://zhaopin.meituan.com/web/position?hiringType=4_2",
+    "endpoint": "https://zhaopin.meituan.com/api/official/job/getJobList",
+    "method": "POST",
+    "body": {
+      "page": {
+        "pageNo": 1,
+        "pageSize": 10
+      },
+      "jobShareType": "1",
+      "keywords": "",
+      "cityList": [],
+      "department": [],
+      "jfJgList": [],
+      "jobType": [
+        {
+          "code": "4",
+          "subCode": [
+            "2"
+          ]
+        }
+      ],
+      "typeCode": [
+        "2"
+      ],
+      "specialCode": []
+    },
+    "params": {}
+  },
+  "entry-mt3": {
+    "group": "mtc",
+    "url": "https://zhaopin.meituan.com/web/international?hiringType=1_1-9",
+    "endpoint": "https://zhaopin.meituan.com/api/official/job/getJobList",
+    "method": "POST",
+    "body": {
+      "page": {
+        "pageNo": 1,
+        "pageSize": 10
+      },
+      "jobShareType": "1",
+      "keywords": "",
+      "cityList": [],
+      "department": [],
+      "jfJgList": [],
+      "jobType": [
+        {
+          "code": "1",
+          "subCode": [
+            "1-9"
+          ]
+        }
+      ],
+      "typeCode": [
+        "1-9"
+      ],
+      "specialCode": [
+        "9"
+      ]
+    },
+    "params": {}
+  },
+  "entry-mtall1": {
+    "group": "mtc",
+    "url": "https://zhaopin.meituan.com/web/campus",
+    "endpoint": "https://zhaopin.meituan.com/api/official/job/getJobList",
+    "method": "POST",
+    "body": {
+      "page": {
+        "pageNo": 1,
+        "pageSize": 10
+      },
+      "jobShareType": "1",
+      "keywords": "",
+      "cityList": [],
+      "department": [],
+      "jfJgList": [],
+      "jobType": [
+        {
+          "code": "1",
+          "subCode": []
+        },
+        {
+          "code": "2",
+          "subCode": []
+        }
+      ],
+      "typeCode": [],
+      "specialCode": []
+    },
+    "params": {}
+  },
+  "entry-red-campus_autumn_27": {
+    "group": "redc",
+    "url": "https://job.xiaohongshu.com/campus/position",
+    "endpoint": "https://job.xiaohongshu.com/websiterecruit/position/pageQueryPosition",
+    "method": "POST",
+    "body": {
+      "positionName": "",
+      "pageNum": 1,
+      "pageSize": 10,
+      "recruitType": "campus",
+      "jobProjects": [
+        "campus_autumn_27"
+      ]
+    },
+    "params": {}
+  },
+  "entry-red-madang_trainee-other_project": {
+    "group": "redc",
+    "url": "https://job.xiaohongshu.com/campus/intern",
+    "endpoint": "https://job.xiaohongshu.com/websiterecruit/position/pageQueryPosition",
+    "method": "POST",
+    "body": {
+      "positionName": "",
+      "pageNum": 1,
+      "pageSize": 10,
+      "recruitType": "campus",
+      "jobProjects": [
+        "madang_trainee",
+        "other_project"
+      ]
+    },
+    "params": {}
+  },
+  "entry-red-red_star_27": {
+    "group": "redc",
+    "url": "https://job.xiaohongshu.com/campus/redstar",
+    "endpoint": "https://job.xiaohongshu.com/websiterecruit/position/pageQueryPosition",
+    "method": "POST",
+    "body": {
+      "positionName": "",
+      "pageNum": 1,
+      "pageSize": 100,
+      "recruitType": "campus",
+      "jobProjects": [
+        "red_star_27"
+      ]
+    },
+    "params": {}
+  },
+  "entry-red-top_intern_program": {
+    "group": "redc",
+    "url": "https://job.xiaohongshu.com/campus/landing/top_intern",
+    "endpoint": "https://job.xiaohongshu.com/websiterecruit/position/pageQueryPosition",
+    "method": "POST",
+    "body": {
+      "positionName": "",
+      "pageNum": 1,
+      "pageSize": 100,
+      "recruitType": "campus",
+      "jobProjects": [
+        "top_intern_program"
+      ]
+    },
+    "params": {}
+  }
+}
