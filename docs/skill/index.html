@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="用一份没有指定方向的简历，看 ai-job-fit 怎样跨公司比较 AI 岗位、核对招聘要求，再用你自己的简历试一次。">
+  <title>用简历选 AI 岗位 · AI 人才观察</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/skill.css">
+</head>
+<body class="fit-page">
+  <a class="skip" href="#case">跳到推荐示例</a>
+  <header class="mast">
+    <div class="wrap mast-in">
+      <a class="brand" href="../" aria-label="AI 人才观察首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>AI 人才观察</strong></a>
+      <nav aria-label="主导航"><a href="../#jobs">岗位库</a><a href="#case">推荐示例</a><a href="#install">安装使用</a></nav>
+      <a class="source-nav" href="https://github.com/tianc011211-ops/china-ai-jobs">GitHub 项目 ↗</a>
+    </div>
+  </header>
+  <main class="wrap fit-content">
+    <section class="hero" aria-labelledby="fit-title">
+      <div>
+        <p class="edition"><span class="tick" aria-hidden="true"></span>岗位推荐 Skill · ai-job-fit</p>
+        <h1 id="fit-title">这份简历，<br>先投哪份工作<span class="qmark">？</span></h1>
+        <p class="deck">还没想好公司和方向，也可以从一份简历开始。你的 Agent 会从你做过的事里找岗位，对照官网要求，挑出值得先投的 1–3 份，说明排第一的理由，以及面试时该讲哪段经历。</p>
+        <div class="hero-links">
+          <a class="cta" href="../downloads/ai-job-fit.zip" download>下载 Skill <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="#install">怎么安装和提问</a>
+        </div>
+      </div>
+      <aside class="fit-resume" aria-labelledby="resume-name">
+        <p class="fit-label">本次示例 · 模拟简历</p>
+        <h2 id="resume-name">沈禾</h2>
+        <p>现居杭州 · 信息管理与信息系统本科</p>
+        <dl>
+          <div><dt>企业软件实施</dt><dd>服务 4 家零售客户，3 家从启动跟到签字验收。</dd></div>
+          <div><dt>经营分析</dt><dd>用 SQL 查出退款申请和结算跨周，改了周报口径。</dd></div>
+          <div><dt>个人项目</dt><dd>独立做了对账工具，两名成员用它做过月末对账。</dd></div>
+        </dl>
+        <a href="https://github.com/tianc011211-ops/china-ai-jobs/blob/main/cases/resume-job-fit.md#模拟简历">读完整模拟简历 ↗</a>
+      </aside>
+    </section>
+    <section id="case" class="section" aria-labelledby="case-title">
+      <div class="section-heading"><h2 id="case-title">同一份简历，为什么首选会变？</h2></div>
+      <p class="intro">两次独立对话使用同一份简历和 2026 年 11 月 30 日的官网快照。第一次让 Agent 自己找方向，第二次请它只在四个指定岗位里选。</p>
+      <article class="fit-row">
+        <h3>不限公司和方向</h3>
+        <div>
+          <h4>字节跳动 · AI产品经理-用户研究Agent</h4>
+          <p>这份招聘接受个人做过的原型。对账工具可以讲“我做的东西谁在用”。客服知识库可以讲“我怎么知道改动有效”——留出的 90 道历史题里，改完后引用有效条款的从 57 道增至 70 道。两段经历正好回答招聘方的两个问题。</p>
+          <a class="external" href="../#jobs?job=7706836708545005877">看字节的岗位原文 ↗</a>
+        </div>
+      </article>
+      <article class="fit-row">
+        <h3>只比较四个岗位</h3>
+        <div>
+          <h4>能去北京时，先投美团「大模型运营」</h4>
+          <p>淘宝店小蜜、美团、京东和携程这四份里，美团最能用上沈禾和一线客服一起梳理条款、调整检索、复核回答的经历。淘宝店小蜜也对口，但它明确要求同时推进多个客户项目、了解 API 对接。原简历只写了累计服务客户数和系统配置。</p>
+          <a class="external" href="../#jobs?job=4921138245">看美团的岗位原文 ↗</a>
+          <details class="fit-followup">
+            <summary>补充什么经历，店小蜜会升到第一？</summary>
+            <ol>
+              <li>假设沈禾补充，曾在同一时期协调两家客户、错开验收日。并行交付有了依据，接口对接仍待确认，美团继续排第一。</li>
+              <li>再补充，本人按文档发送过退货单号，核对过返回的工单号，也复测过令牌过期后的报错。岗位要的是理解对接逻辑，后台部署由同事负责也可以。这时，店小蜜才升到四岗之首。</li>
+            </ol>
+            <a class="external" href="../#jobs?job=100055920003">看店小蜜的任职要求 ↗</a>
+          </details>
+        </div>
+      </article>
+      <p class="fit-more"><a class="text-link" href="https://github.com/tianc011211-ops/china-ai-jobs/blob/main/cases/resume-job-fit.md">读完整推荐、备选岗位和两轮追问 ↗</a></p>
+    </section>
+    <section id="install" class="section" aria-labelledby="install-title">
+      <div class="section-heading"><h2 id="install-title">用自己的简历试一次</h2></div>
+      <p class="intro">下面以 Codex 为例。岗位检索使用包内快照，需要 Python 3.9 或更高版本。把简历交给你选用的 Agent 即可。</p>
+      <ol class="fit-steps">
+        <li><strong>把 Skill 装进求职项目。</strong> <a class="external" href="../downloads/ai-job-fit.zip" download>下载 ZIP（约 10 MB）</a>，解压，把整个 <code>ai-job-fit</code> 文件夹放入项目的 <code>.agents/skills/</code>。完成后应能看到 <code>.agents/skills/ai-job-fit/SKILL.md</code>。</li>
+        <li><strong>用 Codex 打开这个项目，新建对话。</strong> 附上简历，或贴一段项目经历。还没定公司和方向时，可以直接这样问。
+          <blockquote>用 $ai-job-fit 读我的简历。哪些 AI 岗位值得先投？请跨公司比较，说明第一份为什么更合适、我该讲哪段经历，并附招聘官网链接。</blockquote>
+        </li>
+      </ol>
+      <p class="fit-note">官网要求在简历里找不到依据时，Skill 会列出待确认的条件，每轮只问一件最可能改变投递顺序的事。网站不收简历。更新本地岗位数据时，重新下载并解压到同一位置即可。</p>
+    </section>
+  </main>
+  <footer><div class="wrap"><a href="../#jobs">返回岗位库</a><a href="https://github.com/tianc011211-ops/china-ai-jobs">GitHub 项目 ↗</a></div></footer>
+</body>
+</html>
