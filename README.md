@@ -36,7 +36,7 @@ python3 -m zipfile -e ai-job-fit.zip .agents/skills
 
 也可以[直接下载 ZIP](https://tianc011211-ops.github.io/china-ai-jobs/downloads/ai-job-fit.zip)，解压后把整个 `ai-job-fit` 文件夹放进求职项目的 `.agents/skills/`。安装完应能看到 `.agents/skills/ai-job-fit/SKILL.md`。
 
-**2. 用 Codex 打开同一个文件夹，新建对话。** 附上简历，或像下面这样直接描述自己做过的项目。
+**2. 用 Codex 打开同一个文件夹，新建对话。** 附上简历，说「用 $ai-job-fit 帮我挑值得先投的岗位，告诉我该讲哪段经历」。可以先不选职位名称。Agent 会核对已完成和在读的学历、各段工作的时间、项目里由你交付的部分，再用这些经历对照招聘原文。也可以像下面这样直接描述项目。
 
 > 用 $ai-job-fit 帮我从小红书的 AI 产品实习里挑岗位。我本科在读，北京、上海都可以，每周最多 4 天，能实习 6 个月。课程里我给 120 条校园问答做过标注，用 SQL 统计了答非所问、引用过期规定等问题。没有做过模型训练。请给我官网链接，说清楚哪份值得先投、哪条要求我还欠证据，以及简历先改哪一句。
 

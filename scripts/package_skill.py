@@ -16,7 +16,7 @@ SKILL=ROOT/'skills/ai-job-fit'
 def main():
     index=runpy.run_path(str(SKILL/'scripts/find_jobs.py'))['index_data']()
     dest=SITE/'downloads/ai-job-fit.zip';dest.parent.mkdir(exist_ok=True)
-    entries={str(p.relative_to(SKILL)):p for p in (SKILL/'SKILL.md',SKILL/'agents/openai.yaml',SKILL/'scripts/find_jobs.py')}
+    entries={str(p.relative_to(SKILL)):p for p in (SKILL/'SKILL.md',SKILL/'agents/openai.yaml',*sorted((SKILL/'scripts').glob('*.py')))}
     for board in {j['board'] for j in index['jobs']}:
         name='originals/'+board+'.json.gz';entries['assets/'+name]=SITE/'data'/name
     for f in sorted((SITE/'data/rechecks').rglob('*.txt')):entries['assets/'+str(f.relative_to(SITE/'data'))]=f

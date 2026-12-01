@@ -28,6 +28,9 @@ def main():
     @lru_cache(maxsize=None)
     def originals(board):return read(DATA/'originals'/(board+'.json.gz'))
     with (DATA/'catalog.csv').open(encoding='utf-8-sig',newline='') as f,zipfile.ZipFile(ROOT/'docs/downloads/ai-job-fit.zip') as z:
+        source=ROOT/'skills/ai-job-fit'
+        for item in [source/'SKILL.md',source/'agents/openai.yaml',*sorted((source/'scripts').glob('*.py'))]:
+            assert z.read('ai-job-fit/'+item.relative_to(source).as_posix())==item.read_bytes()
         skill=json.loads(gzip.decompress(z.read('ai-job-fit/assets/jobs.json.gz')))
         assert skill['updated']==day and len(skill['jobs'])==len(jobs)
         for j,row,pack in zip(jobs,csv.DictReader(f),skill['jobs'],strict=True):
