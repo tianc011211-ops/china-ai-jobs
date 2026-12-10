@@ -5,6 +5,7 @@ base.alicampus='https://campus-talent.alibaba.com/campus/position-list';
 const aliGroup=JSON.parse(fs.readFileSync(__dirname+'/alibaba.json'));
 for(const [i,[,home]] of aliGroup.entries())base['ag'+i]=new URL('/off-campus/position-list?lang=zh',home).href;
 base.ag3='https://career.fliggy.com/off-campus/position-list?lang=zh';
+base.ag13='https://talent.alibaba.com/off-campus/position-list?lang=zh&circleCodes=80266'; // 盒马官网重定向到这个招聘频道。
 const spec={
  byte:['/search/job/posts','li.atsx-pagination-next','id title description requirement city_list city_info job_category recruit_type publish_time'],
  ali:['/position/search','', 'id name description requirement workLocations modifyTime categoryName experience degree'],
