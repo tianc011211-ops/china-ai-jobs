@@ -5,6 +5,8 @@ base.alicampus='https://campus-talent.alibaba.com/campus/position-list';
 const aliGroup=JSON.parse(fs.readFileSync(__dirname+'/alibaba.json'));
 for(const [i,[,home]] of aliGroup.entries())base['ag'+i]=new URL('/off-campus/position-list?lang=zh',home).href;
 base.ag3='https://career.fliggy.com/off-campus/position-list?lang=zh';
+const aliInternationalCircle='60005';
+base.ag4='https://talent.alibaba.com/off-campus/position-list?lang=zh&circleCodes='+aliInternationalCircle;
 base.ag13='https://talent.alibaba.com/off-campus/position-list?lang=zh&circleCodes=80266'; // 盒马官网重定向到这个招聘频道。
 const spec={
  byte:['/search/job/posts','li.atsx-pagination-next','id title description requirement city_list city_info job_category recruit_type publish_time'],
@@ -24,7 +26,15 @@ const store=()=>write(file,{report,jobs:[...all.values()]});
 const parse=v=>{if(family==='byte')return [v.data.job_post_list,v.data.count];if(family==='ali')return [v.content.datas,v.content.totalCount];if(family==='ks')return [v.result.list,v.result.total];return [v.retValue.recruitJobAdList,v.retValue.total]};
 let lastPage=0;
 try{
- const matches=r=>new URL(r.url()).pathname.endsWith(endpoint)&&r.status()===200;
+ const matches=r=>{
+  if(!new URL(r.url()).pathname.endsWith(endpoint)||r.status()!==200)return false;
+  if(name!=='ag4')return true;
+  // 阿里国际官网可能先返回未选事业部的结果。每一页都要核对事业部编号。
+  try{
+   const codes=r.request().postDataJSON()?.circleCodes;
+   return Array.isArray(codes)&&codes.includes(aliInternationalCircle);
+  }catch{return false}
+ };
  let res;[res]=await Promise.all([page.waitForResponse(matches,{timeout:30000}),page.goto(url,{waitUntil:'domcontentloaded',timeout:35000})]);
  if(category&&family==='ali'){
   const city=category.startsWith('地点·');
